@@ -1,0 +1,29 @@
+{
+  "timezone": "Europe/Berlin",
+  "blocked": [
+    "instagram.com",
+    "tiktok.com", "m.tiktok.com",
+    "reddit.com", "old.reddit.com",
+    "x.com", "mobile.x.com", "twitter.com", "mobile.twitter.com",
+    "poki.com", "crazygames.com", "games.crazygames.com"
+  ],
+  "scheduled": {
+    "open": [["12:00", "12:30"], ["20:00", "06:00"]],
+    "sites": ["youtube.com", "m.youtube.com", "youtu.be", "www.google.com/fbx"]
+  },
+  "extra": [
+    {
+      "days": ["sun"],
+      "open": ["16:00", "24:00"],
+      "sites": ["youtube.com", "m.youtube.com", "youtu.be"]
+    },
+    {
+      "open": ["20:00", "20:30"],
+      "sites": ["x.com", "mobile.x.com", "twitter.com", "mobile.twitter.com"]
+    }
+  ],
+  "pause": {
+    "sites": ["poki.com", "crazygames.com", "games.crazygames.com"],
+    "maxMinutes": 120
+  }
+}
