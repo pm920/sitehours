@@ -1,6 +1,6 @@
 // Which sites are open when, from a real config, without root or network.
 //   ./Tests/run.sh [config.json [added.json]]
-// Checks the day in config.example.json: Instagram and Reddit always shut,
+// Checks the day in Tests/example.json: Instagram and Reddit always shut,
 // YouTube 12:00-12:30 and 20:00-06:00 plus Sundays from 16:00, X daily
 // 20:00-20:30, a pause opening the game sites. A config of your own passes if
 // it keeps that day. SITEHOURS_DUMP=1 prints what is enforced at each moment.
@@ -8,7 +8,7 @@ import Foundation
 
 let argv = CommandLine.arguments
 let here = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-let configURL = argv.count > 1 ? URL(fileURLWithPath: argv[1]) : here.appendingPathComponent("config.example.json")
+let configURL = argv.count > 1 ? URL(fileURLWithPath: argv[1]) : here.appendingPathComponent("Tests/example.json")
 let config = try Config.load(configURL)
 let added: [String] = argv.count > 2
     ? (try JSONDecoder().decode(Added.self, from: Data(contentsOf: URL(fileURLWithPath: argv[2])))).sites : []

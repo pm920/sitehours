@@ -12,6 +12,7 @@ It is for people who have tried browser extensions, Screen Time and focus apps, 
 - **Shut by default.** Without a trusted time (just booted, offline) scheduled sites stay closed. If SiteHours is stopped, it closes everything on the way out.
 - **More blocks without a password.** `sitehours add reddit.com` works at once and for good.
 - **A pause, if you want one.** `sudo sitehours pause 60` opens a set of sites you chose in advance (games with friends, say) and closes them again by itself.
+- **Set up in the browser.** Pick sites and hours on a page that runs on your Mac only while you set up.
 - **Small.** One Swift program without dependencies. No account, no app, nothing leaves your Mac except three requests for the time.
 
 ## How a day looks
@@ -25,14 +26,20 @@ Needs macOS 14 or later, an admin account and the Xcode Command Line Tools (`xco
 ```sh
 git clone https://github.com/pm920/sitehours.git
 cd sitehours
-cp config.example.json config.json
-open -e config.json        # set your time zone, sites and hours
 sudo ./install.sh
 ```
 
-`install.sh` builds SiteHours as you, checks `config.json`, installs the daemon, starts it and waits for the first trusted time and self test. Then quit Chrome once with Cmd+Q and open it again, so it reads its new policy. macOS shows a "Background Items Added" notice; that is SiteHours.
+The installer builds SiteHours and opens the setup in your browser. Pick your sites, choose for each one whether it is always blocked or keeps opening hours, and add extra hours or a pause if you like. When you press Install, the Terminal takes over: it checks your choices, installs the daemon, waits for the first trusted time and self test, and shows the status. Then quit Chrome once with Cmd+Q and open it again, so it reads its new policy. macOS shows a "Background Items Added" notice; that is SiteHours.
 
-## config.json
+![The setup page: sites with Always or Opening hours, the windows, extra hours on some days, a pause, and the Install button](docs/setup.png)
+
+The setup page lives on `127.0.0.1` only while you set up, behind a random address, and is gone once you press Install.
+
+To change your sites or hours later, run `sudo ./install.sh` again. The setup opens with what is installed. That is the only way to loosen a block.
+
+## Writing config.json yourself
+
+The setup writes a file called `config.json`. You can also write one by hand and skip the page with `sudo ./install.sh my-config.json`.
 
 ```json
 {
@@ -66,9 +73,7 @@ How to write a site:
 - `www.google.com/fbx` is a path. Only Chrome can block a path, other browsers only ever see whole names. This one is Google's built-in games.
 - `chrome://extensions` locks Chrome's extension page.
 
-`sitehours check config.json` checks a file before you install it. It refuses sites that would break sign-in, search or the time check, such as `google.com` or `apple.com`.
-
-To change anything, edit `config.json` and run `sudo ./install.sh` again. That is the only way to loosen a block.
+`sitehours check my-config.json` checks a file before you install it. It refuses sites that would break sign-in, search or the time check, such as `google.com` or `apple.com`. The setup runs the same check.
 
 ## Use
 
@@ -120,7 +125,7 @@ The installer refuses to run on a Mac managed by an organisation (MDM), since bo
 
 Every 2 seconds SiteHours works out from `config.json` and the trusted time what should be shut, and puts the hosts file and Chrome's policy back into that state if anything differs. Chrome reads its policy only when it starts, so the policy carries what can wait for a restart (paths, subdomains, the pause sites), and everything that opens on the clock goes through the hosts file alone. Once a minute a self test resolves a blocked name and checks that it lands on `0.0.0.0`. On SIGTERM, which is what launchd and the switch in Login Items send, it shuts every site before it exits.
 
-The logic test runs without root or network: `./Tests/run.sh`, or `./Tests/run.sh config.json` for your own file.
+The logic test runs without root or network: `./Tests/run.sh`, or `./Tests/run.sh my-config.json` for your own file.
 
 ## Uninstall
 

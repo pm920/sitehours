@@ -1,13 +1,13 @@
 #!/bin/zsh
-# Installs SiteHours as a root LaunchDaemon:   sudo ./install.sh [config.json]
-# Builds as you, checks the config, installs, starts, and waits for the first
-# self test. Run it again after you change config.json; sites added with
-# `sitehours add` stay.
+# Installs SiteHours as a root LaunchDaemon:   sudo ./install.sh
+# Builds as you, opens the setup page in your browser (starting from what is
+# installed), checks the result, installs, starts, and waits for the first
+# self test. Run it again to change your sites and hours; sites added with
+# `sitehours add` stay. With a file, `sudo ./install.sh my.json` skips the page.
 set -u
 
 SRC="${0:A:h}"
-CONFIG="${1:-$SRC/config.json}"
-CONFIG="${CONFIG:A}"
+CONFIG="${1:-}"
 LABEL=io.github.pm920.sitehours
 BIN=/usr/local/bin/sitehours
 HOME_DIR="/Library/Application Support/SiteHours"
@@ -18,7 +18,7 @@ die() { print -r -- "$*" >&2; exit 1; }
 [[ $EUID -eq 0 ]] || die "Run it with sudo: sudo ./install.sh"
 USER_NAME=${SUDO_USER:-}
 [[ -n $USER_NAME && $USER_NAME != root ]] || die "Run it with sudo from your own account, not as root."
-[[ -f $CONFIG ]] || die "No config at $CONFIG. Start from the example: cp config.example.json config.json"
+[[ -z $CONFIG || -f $CONFIG ]] || die "No config at $CONFIG."
 if profiles status -type enrollment 2>/dev/null | grep -q 'MDM enrollment: Yes'; then
   die "This Mac is managed by an organisation (MDM). SiteHours writes Chrome's managed policy and /etc/hosts, which would fight with that. Not installed."
 fi
@@ -27,6 +27,11 @@ USER_HOME=$(dscl . -read "/Users/$USER_NAME" NFSHomeDirectory | awk '{print $2}'
 print "Building..."
 ( cd "$SRC" && sudo -H -u "$USER_NAME" swift build -c release -q ) || die "Build failed. The Xcode Command Line Tools are needed: xcode-select --install"
 BUILT="$SRC/.build/release/sitehours"
+if [[ -z $CONFIG ]]; then
+  CONFIG="$SRC/config.json"
+  sudo -u "$USER_NAME" "$BUILT" setup "$CONFIG" "$SRC/setup/index.html" || die "Nothing installed."
+fi
+CONFIG="${CONFIG:A}"
 "$BUILT" check "$CONFIG" || die "Not installed."
 
 # A running copy goes first. bootout returns before the old daemon has exited,

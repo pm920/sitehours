@@ -7,6 +7,7 @@ import Foundation
 //   sitehours add <site>...     block more sites, no password needed
 //   sudo sitehours pause [min]  open the pause sites for a while
 //   sitehours check [file]      check a config.json
+//   sitehours setup <out> <page> the setup page in the browser (install.sh)
 //   sitehours run               the daemon itself (launchd starts it)
 //
 // Every 2 seconds it works out what should be blocked and puts the hosts file
@@ -178,7 +179,8 @@ func checkConfig(_ path: String?) {
     let windows = { (w: [[String]]) in w.map { "\($0[0])-\($0[1])" }.joined(separator: ", ") }
     let n = { (k: Set<String>) in k.count == 1 ? "1 site" : "\(k.count) sites" }
     print("\(url.lastPathComponent) is fine (\(c.timezone)):")
-    print("  blocked    \(n(keys(c.blocked)))" + ((c.extra ?? []).isEmpty ? "" : ", some with extra hours"))
+    let blockedWithExtra = !keys(c.blocked).isDisjoint(with: (c.extra ?? []).flatMap { keys($0.sites) })
+    print("  blocked    \(n(keys(c.blocked)))" + (blockedWithExtra ? ", some with extra hours" : ""))
     if let s = c.scheduled { print("  scheduled  \(n(keys(s.sites))), open \(windows(s.open))") }
     for e in c.extra ?? [] { print("  extra      \(n(keys(e.sites))), open \(windows([e.open])) \((e.days ?? ["every day"]).joined(separator: " "))") }
     if let p = c.pause { print("  pause      \(n(keys(p.sites))), up to \(p.maxMinutes ?? Config.defaultMaxPause) minutes") }
@@ -239,6 +241,9 @@ case "pause":
     pause(args.dropFirst().first)
 case "add":
     add(Array(args.dropFirst()))
+case "setup":
+    guard args.count == 3 else { fail("sitehours setup <config.json to write> <setup/index.html>") }
+    setup(out: args[1], page: args[2])
 default:
     print("sitehours status | add <site>... | sudo sitehours pause [minutes] | check [config.json]")
     exit(2)
